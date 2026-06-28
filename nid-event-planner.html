@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NID 活動規劃器</title>
+<style>
+:root{--bg:#f7f6f3;--surface:#fff;--s2:#f0ede8;--border:rgba(0,0,0,.1);--bstrong:rgba(0,0,0,.18);--text:#1a1a18;--t2:#5a5a55;--tmuted:#9a9990;--accent:#1d6fa4;--abg:#e6f1fb;--atext:#185fa5;--danger:#c0392b;--dbg:#fcebeb;--warn:#b5610a;--wbg:#faeeda;--ok:#3b6d11;--okbg:#eaf3de;--r:8px}
+@media(prefers-color-scheme:dark){:root{--bg:#181816;--surface:#242420;--s2:#2e2e2a;--border:rgba(255,255,255,.1);--bstrong:rgba(255,255,255,.18);--text:#e8e6e0;--t2:#a0a09a;--tmuted:#666660;--accent:#5baee8;--abg:#0c2d45;--atext:#5baee8;--danger:#e57373;--dbg:#2a1010;--warn:#f0ad4e;--wbg:#2a1e08;--ok:#81c784;--okbg:#0e2110}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+.app{max-width:780px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.header h1{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.header p{font-size:12px;color:var(--tmuted);margin-top:2px}
+.tabs{display:flex;gap:3px;background:var(--s2);border-radius:var(--r);padding:3px;border:1px solid var(--border)}
+.tab{padding:5px 13px;border-radius:6px;font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--t2);font-family:inherit;transition:all .15s}
+.tab:hover{color:var(--text);background:var(--surface)}
+.tab.active{background:var(--surface);color:var(--text);border:1px solid var(--border);font-weight:500}
+.section{display:none}.section.active{display:block}
+
+/* badges */
+.badge{font-size:11px;padding:3px 8px;border-radius:20px;white-space:nowrap;font-weight:500}
+.b-red{background:var(--dbg);color:var(--danger)}
+.b-amber{background:var(--wbg);color:var(--warn)}
+.b-green{background:var(--okbg);color:var(--ok)}
+.b-gray{background:var(--s2);color:var(--tmuted)}
+
+/* today */
+.ug{margin-bottom:1.5rem}
+.ug h3{font-size:11px;font-weight:600;color:var(--tmuted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.ui{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:6px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dr{background:#e24b4a}.da{background:#ef9f27}
+.um{flex:1;min-width:0}
+.um strong{display:block;font-size:13px;font-weight:500}
+.um span{font-size:12px;color:var(--tmuted)}
+
+/* event cards */
+.ecard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:14px}
+.eh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.etitle{font-size:15px;font-weight:500}
+.emeta{font-size:12px;color:var(--tmuted);margin-top:3px}
+.emeta strong{color:var(--t2)}
+.er{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.pbar{margin:10px 0 8px;height:5px;background:var(--s2);border-radius:4px;overflow:hidden}
+.pfill{height:100%;border-radius:4px;transition:width .4s}
+.pf-r{background:#e24b4a}.pf-a{background:#ef9f27}.pf-g{background:#639922}
+.stasks{border-top:1px solid var(--border);margin-top:10px;padding-top:8px}
+.strow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+.strow:last-child{border-bottom:none}
+.strow input[type=checkbox]{width:15px;height:15px;border-radius:4px;flex-shrink:0;cursor:pointer;accent-color:var(--accent)}
+.stlabel{flex:1;font-size:13px}
+.stlabel.done{text-decoration:line-through;color:var(--tmuted)}
+.stdue{font-size:11px;color:var(--tmuted);white-space:nowrap}
+.stdue.ov{color:var(--danger);font-weight:500}
+.ca{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn{font-size:12px;padding:5px 10px;border-radius:var(--r);border:1px solid var(--bstrong);background:transparent;color:var(--t2);cursor:pointer;font-family:inherit;transition:all .15s}
+.btn:hover{background:var(--s2);color:var(--text)}
+.btn.ac{color:var(--atext);border-color:var(--accent)}
+.btn.ac:hover{background:var(--abg)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.danger:hover{background:var(--dbg)}
+
+/* forms */
+.form-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.form-box h3{font-size:15px;font-weight:500;margin-bottom:1rem}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fg.full{grid-template-columns:1fr}
+.field label{display:block;font-size:12px;color:var(--tmuted);margin-bottom:4px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid var(--bstrong);border-radius:var(--r);font-size:13px;font-family:inherit;background:var(--bg);color:var(--text);transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--abg)}
+.field textarea{resize:vertical;min-height:65px}
+.btn-primary{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;margin-top:4px;transition:opacity .15s}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.ai-status{font-size:13px;color:var(--tmuted);margin-top:8px;font-style:italic;min-height:18px}
+
+/* modal overlay */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:12px;border:1px solid var(--border);padding:1.5rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:16px;font-weight:500;margin-bottom:1rem}
+.modal-footer{display:flex;gap:8px;margin-top:1rem;justify-content:flex-end}
+.mclose{position:absolute;top:12px;right:14px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--tmuted);line-height:1}
+
+/* calendar */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-title{font-size:16px;font-weight:500}
+.cal-nav-btn{background:none;border:1px solid var(--border);border-radius:var(--r);width:30px;height:30px;cursor:pointer;color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center}
+.cal-nav-btn:hover{background:var(--s2)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-dow{text-align:center;font-size:11px;font-weight:600;color:var(--tmuted);padding:4px 0;text-transform:uppercase}
+.cal-cell{min-height:72px;border:1px solid var(--border);border-radius:6px;padding:4px;background:var(--surface);position:relative}
+.cal-cell.other-month{background:var(--s2);opacity:.5}
+.cal-cell.today-cell{border-color:var(--accent);border-width:2px}
+.cal-day{font-size:11px;font-weight:500;color:var(--t2);margin-bottom:2px}
+.cal-cell.today-cell .cal-day{color:var(--accent);font-weight:700}
+.cal-dot{font-size:10px;padding:1px 4px;border-radius:3px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default;line-height:1.4}
+.cd-red{background:var(--dbg);color:var(--danger)}
+.cd-amber{background:var(--wbg);color:var(--warn)}
+.cd-blue{background:var(--abg);color:var(--atext)}
+.cd-green{background:var(--okbg);color:var(--ok)}
+.cal-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--tmuted)}
+.cl-item{display:flex;align-items:center;gap:4px}
+.cl-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* settings */
+.api-row{display:flex;gap:8px}
+.api-row input{flex:1;padding:8px 10px;border:1px solid var(--bstrong);border-radius:var(--r);font-size:13px;font-family:inherit;background:var(--bg);color:var(--text)}
+.api-row button{padding:8px 14px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-size:13px;cursor:pointer;font-family:inherit}
+.api-ok{font-size:12px;color:var(--ok);margin-top:6px}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--tmuted);font-size:14px}
+
+/* stask edit row */
+.stedit{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--border)}
+.stedit:last-child{border-bottom:none}
+.stedit input[type=text]{flex:1;font-size:13px;padding:4px 8px;border:1px solid var(--bstrong);border-radius:4px;background:var(--bg);color:var(--text);font-family:inherit}
+.stedit input[type=date]{font-size:12px;padding:4px 6px;border:1px solid var(--bstrong);border-radius:4px;background:var(--bg);color:var(--text);font-family:inherit}
+.stedit-del{background:none;border:none;cursor:pointer;color:var(--tmuted);font-size:16px;padding:0 2px;line-height:1;flex-shrink:0}
+.stedit-del:hover{color:var(--danger)}
+
+@media(max-width:520px){.fg{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}.cal-cell{min-height:52px}.cal-dot{display:none}.cal-cell .cal-day::after{content:attr(data-count);font-size:9px;color:var(--accent);margin-left:2px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <div>
+    <h1>&#128197; NID 活動規劃器</h1>
+    <p id="today-label"></p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="sw('today',this)">今日提醒</button>
+    <button class="tab" onclick="sw('cal',this)">月曆</button>
+    <button class="tab" onclick="sw('events',this)">所有活動</button>
+    <button class="tab" onclick="sw('add',this)">新增</button>
+    <button class="tab" onclick="sw('settings',this)">設定</button>
+  </div>
+</div>
+
+<div id="tab-today" class="section active"></div>
+<div id="tab-cal" class="section"></div>
+<div id="tab-events" class="section"></div>
+
+<div id="tab-add" class="section">
+  <div class="form-box">
+    <h3>新增活動</h3>
+    <div class="fg full"><div class="field"><label>活動名稱</label><input type="text" id="in-name" placeholder="例：8/29 ON跑團路跑"></div></div>
+    <div class="fg">
+      <div class="field"><label>活動日期</label><input type="date" id="in-date"></div>
+      <div class="field"><label>類型</label><select id="in-type">
+        <option value="running">跑團活動</option>
+        <option value="event">大型賽事</option>
+        <option value="collab">跨團合作</option>
+        <option value="other">其他</option>
+      </select></div>
+    </div>
+    <div class="fg full"><div class="field"><label>活動說明（AI 依此拆解前置任務）</label><textarea id="in-desc" placeholder="例：需要提供路線、前三週開放報名、前一週提醒參加者..."></textarea></div></div>
+    <button class="btn-primary" id="add-btn" onclick="addEvent()">&#10024; AI 自動拆解前置任務並新增</button>
+    <div class="ai-status" id="add-status"></div>
+  </div>
+</div>
+
+<div id="tab-settings" class="section">
+  <div class="form-box">
+    <h3>Anthropic API Key</h3>
+    <p style="font-size:13px;color:var(--tmuted);margin-bottom:12px">AI 拆解任務功能需要 API Key。Key 只存本機瀏覽器，不會上傳。</p>
+    <div class="api-row">
+      <input type="password" id="key-input" placeholder="sk-ant-...">
+      <button onclick="saveKey()">儲存</button>
+    </div>
+    <div class="api-ok" id="key-ok" style="display:none">&#10003; 已儲存</div>
+  </div>
+  <div class="form-box">
+    <h3>資料管理</h3>
+    <p style="font-size:13px;color:var(--tmuted);margin-bottom:12px">資料存於瀏覽器 localStorage。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportData()">&#8681; 匯出 JSON</button>
+      <button class="btn" onclick="importData()">&#8679; 匯入 JSON</button>
+      <button class="btn danger" onclick="clearAll()">清除所有資料</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-bg" id="edit-modal" onclick="closeModal(event)">
+  <div class="modal" style="position:relative">
+    <button class="mclose" onclick="closeEditModal()">&times;</button>
+    <h3>編輯活動</h3>
+    <div class="fg full"><div class="field"><label>活動名稱</label><input type="text" id="e-name"></div></div>
+    <div class="fg">
+      <div class="field"><label>活動日期</label><input type="date" id="e-date"></div>
+      <div class="field"><label>類型</label><select id="e-type">
+        <option value="running">跑團活動</option>
+        <option value="event">大型賽事</option>
+        <option value="collab">跨團合作</option>
+        <option value="other">其他</option>
+      </select></div>
+    </div>
+    <div class="fg full"><div class="field"><label>活動說明</label><textarea id="e-desc" style="min-height:60px"></textarea></div></div>
+    <div style="margin-top:1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label style="font-size:13px;font-weight:500">前置任務</label>
+        <button class="btn" onclick="addStaskRow()">+ 新增任務</button>
+      </div>
+      <div id="e-stasks"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeEditModal()">取消</button>
+      <button class="btn ac" onclick="saveEdit()">儲存</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const STORE='nid-planner-v2',KSTORE='nid-api-key';
+let events=[],editId=null,calYear=TODAY.getFullYear(),calMonth=TODAY.getMonth();
+
+function load(){
+  try{const r=localStorage.getItem(STORE);if(r)events=JSON.parse(r);}catch(e){events=[];}
+  if(!events.length){
+    events=[
+      {id:1,name:'8/29 ON跑團路跑活動',date:'2026-08-29',type:'running',desc:'需要這週五給路線，前三週開放報名，前一週提醒所有參加者',subtasks:[
+        {id:'s1',label:'確認並提交跑步路線',due:'2026-07-03',done:false},
+        {id:'s2',label:'設計報名表單',due:'2026-07-10',done:false},
+        {id:'s3',label:'開放報名（前三週）',due:'2026-08-08',done:false},
+        {id:'s4',label:'發送參加者提醒通知',due:'2026-08-22',done:false},
+        {id:'s5',label:'當日行前確認',due:'2026-08-28',done:false}
+      ]},
+      {id:2,name:'9月 Run for Love 大隊接力',date:'2026-09-20',type:'event',desc:'成人版大隊接力，需要找幾個跑團合作，安排競賽規則、報名、宣傳',subtasks:[
+        {id:'s6',label:'確定活動日期與場地',due:'2026-07-05',done:false},
+        {id:'s7',label:'制定競賽規則與接力格式',due:'2026-07-12',done:false},
+        {id:'s8',label:'邀約合作跑團（至少3團）',due:'2026-07-20',done:false},
+        {id:'s9',label:'設計報名表單與費用結構',due:'2026-07-31',done:false},
+        {id:'s10',label:'開始宣傳推廣',due:'2026-08-10',done:false},
+        {id:'s11',label:'確認各團參賽名單',due:'2026-09-07',done:false},
+        {id:'s12',label:'發送賽前 briefing 給各團',due:'2026-09-13',done:false}
+      ]}
+    ];
+    save();
+  }
+  const key=localStorage.getItem(KSTORE);
+  if(key){const el=document.getElementById('key-input');if(el)el.value=key;const ok=document.getElementById('key-ok');if(ok)ok.style.display='block';}
+  const days=['日','一','二','三','四','五','六'];
+  document.getElementById('today-label').textContent=TODAY.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric'})+' 週'+days[TODAY.getDay()];
+  render();
+}
+
+function save(){localStorage.setItem(STORE,JSON.stringify(events));}
+
+function dd(s){const d=new Date(s);d.setHours(0,0,0,0);return Math.round((d-TODAY)/86400000);}
+
+function badge(days){
+  if(days<0)return['b-red',`逾期${Math.abs(days)}天`];
+  if(days===0)return['b-red','今天'];
+  if(days<=7)return['b-red',`${days}天後`];
+  if(days<=21)return['b-amber',`${days}天後`];
+  if(days<=60)return['b-green',`${days}天後`];
+  return['b-gray',`${days}天後`];
+}
+
+function tlabel(t){return{running:'跑團活動',event:'大型賽事',collab:'跨團合作',other:'其他'}[t]||'活動';}
+
+function render(){renderToday();renderCal();renderEvents();}
+
+function renderToday(){
+  const el=document.getElementById('tab-today');
+  const urgent=[];
+  events.forEach(ev=>ev.subtasks.filter(s=>!s.done).forEach(s=>{const d=dd(s.due);if(d<=14)urgent.push({eventName:ev.name,label:s.label,due:s.due,days:d});}));
+  urgent.sort((a,b)=>a.days-b.days);
+  if(!urgent.length){el.innerHTML='<div class="empty">&#10003; 近兩週沒有緊急任務</div>';return;}
+  const over=urgent.filter(x=>x.days<0),tw=urgent.filter(x=>x.days>=0&&x.days<=7),nw=urgent.filter(x=>x.days>7);
+  const g=(title,items,dc)=>!items.length?'':
+    `<div class="ug"><h3>${title}</h3>${items.map(x=>{const[bc,bl]=badge(x.days);return`<div class="ui"><div class="dot ${dc}"></div><div class="um"><strong>${x.label}</strong><span>${x.eventName}</span></div><span class="badge ${bc}">${bl}</span></div>`;}).join('')}</div>`;
+  el.innerHTML=g('逾期任務',over,'dr')+g('本週截止',tw,'dr')+g('下週截止',nw,'da');
+}
+
+function renderCal(){
+  const el=document.getElementById('tab-cal');
+  const mn=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  const first=new Date(calYear,calMonth,1);
+  const last=new Date(calYear,calMonth+1,0);
+  const startDow=first.getDay();
+
+  // build task map: date string -> [{label,evName,days,type}]
+  const tmap={};
+  const addToMap=(dateStr,obj)=>{if(!tmap[dateStr])tmap[dateStr]=[];tmap[dateStr].push(obj);};
+  events.forEach(ev=>{
+    // add subtasks
+    ev.subtasks.forEach(s=>{addToMap(s.due,{label:s.label,evName:ev.name,done:s.done,days:dd(s.due),isEvent:false});});
+    // add event day itself
+    addToMap(ev.date,{label:ev.name,evName:ev.name,done:false,days:dd(ev.date),isEvent:true});
+  });
+
+  const cells=[];
+  for(let i=0;i<startDow;i++)cells.push({day:null});
+  for(let d=1;d<=last.getDate();d++)cells.push({day:d});
+  while(cells.length%7!==0)cells.push({day:null});
+
+  const dows=['日','一','二','三','四','五','六'];
+
+  let html=`<div class="cal-header">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calNav(-1)">&#8249;</button>
+      <span class="cal-title">${calYear} 年 ${mn[calMonth]}</span>
+      <button class="cal-nav-btn" onclick="calNav(1)">&#8250;</button>
+    </div>
+    <button class="btn" onclick="calToday()">今天</button>
+  </div>
+  <div class="cal-grid">
+    ${dows.map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+    ${cells.map(c=>{
+      if(!c.day)return`<div class="cal-cell other-month"></div>`;
+      const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(c.day).padStart(2,'0')}`;
+      const isToday=calYear===TODAY.getFullYear()&&calMonth===TODAY.getMonth()&&c.day===TODAY.getDate();
+      const items=tmap[ds]||[];
+      const count=items.length;
+      let dots='';
+      items.slice(0,3).forEach(it=>{
+        let cls=it.isEvent?'cd-blue':it.done?'cd-green':it.days<0?'cd-red':it.days<=7?'cd-red':'cd-amber';
+        dots+=`<div class="cal-dot ${cls}" title="${it.label}">${it.isEvent?'★ ':''}${it.label}</div>`;
+      });
+      if(count>3)dots+=`<div style="font-size:10px;color:var(--tmuted);padding:1px 4px">+${count-3} 更多</div>`;
+      return`<div class="cal-cell${isToday?' today-cell':''}"><div class="cal-day" data-count="${count>0?count:''}">${c.day}</div>${dots}</div>`;
+    }).join('')}
+  </div>
+  <div class="cal-legend">
+    <div class="cl-item"><div class="cl-dot" style="background:#e24b4a"></div>截止/逾期任務</div>
+    <div class="cl-item"><div class="cl-dot" style="background:#ef9f27"></div>近期任務</div>
+    <div class="cl-item"><div class="cl-dot" style="background:var(--atext)"></div>活動當天</div>
+    <div class="cl-item"><div class="cl-dot" style="background:#639922"></div>已完成</div>
+  </div>`;
+  el.innerHTML=html;
+}
+
+function calNav(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCal();}
+function calToday(){calYear=TODAY.getFullYear();calMonth=TODAY.getMonth();renderCal();}
+
+function renderEvents(){
+  const el=document.getElementById('tab-events');
+  if(!events.length){el.innerHTML='<div class="empty">還沒有活動，點「新增」開始規劃。</div>';return;}
+  const sorted=[...events].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  el.innerHTML=sorted.map(ev=>{
+    const d=dd(ev.date);
+    const[bc,bl]=badge(d);
+    const done=ev.subtasks.filter(s=>s.done).length,total=ev.subtasks.length;
+    const ref=new Date('2026-06-01'),edate=new Date(ev.date);
+    const tot=Math.max(1,Math.round((edate-ref)/86400000));
+    const elap=tot-Math.max(0,d);
+    const pct=Math.min(100,Math.max(0,Math.round(elap/tot*100)));
+    const pfc=pct>=85?'pf-r':pct>=60?'pf-a':'pf-g';
+    return`<div class="ecard">
+      <div class="eh">
+        <div>
+          <div class="etitle">${ev.name}</div>
+          <div class="emeta">${ev.date} &nbsp;·&nbsp; 還有 <strong>${Math.max(0,d)} 天</strong> &nbsp;·&nbsp; ${tlabel(ev.type)} &nbsp;·&nbsp; 任務 ${done}/${total}</div>
+        </div>
+        <div class="er">
+          <span class="badge ${bc}">${bl}</span>
+          <button class="btn" onclick="openEdit(${ev.id})" title="編輯">&#9998;</button>
+          <button class="btn danger" onclick="delEvent(${ev.id})" title="刪除" style="padding:5px 8px">&times;</button>
+        </div>
+      </div>
+      <div class="pbar"><div class="pfill ${pfc}" style="width:${pct}%"></div></div>
+      ${ev.desc?`<div style="font-size:12px;color:var(--tmuted);margin:4px 0 8px;padding:6px 8px;background:var(--s2);border-radius:4px">${ev.desc}</div>`:''}
+      <div class="stasks">
+        ${ev.subtasks.map(s=>{const sd=dd(s.due);return`<div class="strow">
+          <input type="checkbox" ${s.done?'checked':''} onchange="toggleTask(${ev.id},'${s.id}',this.checked)">
+          <span class="stlabel${s.done?' done':''}">${s.label}</span>
+          <span class="stdue${sd<0&&!s.done?' ov':''}">${s.due}</span>
+        </div>`;}).join('')}
+      </div>
+      <div class="ca">
+        <button class="btn ac" onclick="aiAddTasks(${ev.id})">&#10024; AI 補充任務</button>
+        <button class="btn" onclick="openEdit(${ev.id})">&#9998; 編輯活動</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function sw(name,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleTask(evId,sId,checked){
+  const ev=events.find(e=>e.id===evId);
+  const s=ev&&ev.subtasks.find(t=>t.id===sId);
+  if(s){s.done=checked;save();render();}
+}
+
+function delEvent(evId){if(!confirm('確定刪除？'))return;events=events.filter(e=>e.id!==evId);save();render();}
+
+// Edit modal
+function openEdit(evId){
+  const ev=events.find(e=>e.id===evId);if(!ev)return;
+  editId=evId;
+  document.getElementById('e-name').value=ev.name;
+  document.getElementById('e-date').value=ev.date;
+  document.getElementById('e-type').value=ev.type;
+  document.getElementById('e-desc').value=ev.desc||'';
+  renderStaskEdit(ev.subtasks);
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function renderStaskEdit(subtasks){
+  const el=document.getElementById('e-stasks');
+  el.innerHTML=subtasks.map((s,i)=>`
+    <div class="stedit" data-idx="${i}">
+      <input type="text" value="${s.label}" class="st-label" placeholder="任務名稱">
+      <input type="date" value="${s.due}" class="st-due">
+      <input type="checkbox" ${s.done?'checked':''} class="st-done" title="已完成" style="width:15px;height:15px;cursor:pointer;accent-color:var(--accent)">
+      <button class="stedit-del" onclick="delStaskRow(this)">&times;</button>
+    </div>`).join('');
+}
+
+function addStaskRow(){
+  const el=document.getElementById('e-stasks');
+  const today=TODAY.toISOString().split('T')[0];
+  const div=document.createElement('div');div.className='stedit';
+  div.innerHTML=`<input type="text" class="st-label" placeholder="任務名稱"><input type="date" value="${today}" class="st-due"><input type="checkbox" class="st-done" style="width:15px;height:15px;cursor:pointer;accent-color:var(--accent)"><button class="stedit-del" onclick="delStaskRow(this)">&times;</button>`;
+  el.appendChild(div);
+}
+
+function delStaskRow(btn){btn.closest('.stedit').remove();}
+
+function saveEdit(){
+  const ev=events.find(e=>e.id===editId);if(!ev)return;
+  ev.name=document.getElementById('e-name').value.trim()||ev.name;
+  ev.date=document.getElementById('e-date').value||ev.date;
+  ev.type=document.getElementById('e-type').value;
+  ev.desc=document.getElementById('e-desc').value.trim();
+  const rows=document.querySelectorAll('#e-stasks .stedit');
+  ev.subtasks=[...rows].map((row,i)=>({
+    id:`s${ev.id}-${i}-${Date.now()}`,
+    label:row.querySelector('.st-label').value.trim(),
+    due:row.querySelector('.st-due').value,
+    done:row.querySelector('.st-done').checked
+  })).filter(s=>s.label&&s.due);
+  save();render();
+  closeEditModal();
+}
+
+function closeEditModal(){document.getElementById('edit-modal').classList.remove('open');editId=null;}
+function closeModal(e){if(e.target===document.getElementById('edit-modal'))closeEditModal();}
+
+// Add event
+async function addEvent(){
+  const name=document.getElementById('in-name').value.trim();
+  const date=document.getElementById('in-date').value;
+  const type=document.getElementById('in-type').value;
+  const desc=document.getElementById('in-desc').value.trim();
+  if(!name||!date){alert('請填寫活動名稱和日期');return;}
+  const btn=document.getElementById('add-btn'),status=document.getElementById('add-status');
+  btn.disabled=true;status.textContent='AI 正在拆解前置任務...';
+  const today=TODAY.toISOString().split('T')[0];
+  let subtasks=[];
+  try{
+    const text=await callClaude(`你是一個活動執行規劃師。幫我把以下活動拆解成5-8個具體前置任務，每個任務給一個建議截止日期。
+活動：${name}
+類型：${type}
+活動日期：${date}
+今天日期：${today}
+說明：${desc||'無'}
+請只回傳JSON陣列，格式：[{"label":"任務名稱","due":"YYYY-MM-DD"}]，不要任何其他文字或markdown標記。`);
+    const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+    subtasks=parsed.map((t,i)=>({id:`s${Date.now()}-${i}`,label:t.label,due:t.due,done:false}));
+    status.textContent=`完成！AI 拆解了 ${subtasks.length} 個前置任務。`;
+  }catch(e){status.textContent=`AI 失敗（${e.message}），已建立空白活動。`;}
+  events.push({id:Date.now(),name,date,type,desc,subtasks});
+  save();btn.disabled=false;
+  document.getElementById('in-name').value='';
+  document.getElementById('in-date').value='';
+  document.getElementById('in-desc').value='';
+  render();
+  setTimeout(()=>{document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-events').classList.add('active');document.querySelectorAll('.tab')[2].classList.add('active');},1200);
+}
+
+async function aiAddTasks(evId){
+  const ev=events.find(e=>e.id===evId);if(!ev)return;
+  const existing=ev.subtasks.map(s=>s.label).join('、');
+  const today=TODAY.toISOString().split('T')[0];
+  try{
+    const text=await callClaude(`活動「${ev.name}」日期${ev.date}，今天${today}。現有任務：${existing}。請補充2-3個可能被遺漏的前置任務。只回傳JSON：[{"label":"...","due":"YYYY-MM-DD"}]`);
+    const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+    parsed.forEach((t,i)=>{ev.subtasks.push({id:`s${Date.now()}-${i}`,label:t.label,due:t.due,done:false});});
+    save();render();
+  }catch(e){alert('AI 補充失敗：'+e.message);}
+}
+
+async function callClaude(prompt){
+  const key=localStorage.getItem(KSTORE)||'';
+  if(!key)throw new Error('請先在「設定」填入 API Key');
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+  });
+  if(!resp.ok){const err=await resp.json().catch(()=>({}));throw new Error(err.error?.message||`HTTP ${resp.status}`);}
+  const data=await resp.json();
+  return data.content.map(c=>c.text||'').join('');
+}
+
+function saveKey(){const v=document.getElementById('key-input').value.trim();if(!v){alert('請輸入 API Key');return;}localStorage.setItem(KSTORE,v);document.getElementById('key-ok').style.display='block';}
+function exportData(){const b=new Blob([JSON.stringify(events,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nid-events.json';a.click();}
+function importData(){const inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!Array.isArray(d))throw new Error('格式錯誤');events=d;save();render();alert(`匯入 ${d.length} 個活動`);}catch(e){alert('匯入失敗：'+e.message);}};r.readAsText(f);};inp.click();}
+function clearAll(){if(!confirm('確定清除所有資料？'))return;events=[];save();render();}
+
+load();
+</script>
+</body>
+</html>
